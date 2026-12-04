@@ -1,6 +1,6 @@
 /* My Journal — app shell cache.
    Bump VERSION whenever index.html, the manifest or the icons change. */
-const VERSION = "myjournal-v1";
+const VERSION = "myjournal-v2";
 const SCOPE = self.registration.scope;
 const SHELL = [
   SCOPE,
