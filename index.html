@@ -102,6 +102,12 @@ textarea{min-height:90px;resize:vertical}
 .offcard b{display:block;font:800 24px/1.1 "Bricolage Grotesque",sans-serif;margin-bottom:10px;letter-spacing:-.02em}
 .offcard p{color:var(--mute);margin:0 0 22px}
 .offline .btn{display:inline-block;width:auto;padding:13px 24px}
+.view .zoomable{cursor:zoom-in}
+.imgview{position:fixed;inset:0;z-index:50;background:rgba(6,10,18,.95);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;animation:fade .25s}
+.imgview.on{display:flex}
+.imgview img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.ivclose{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ivhint{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12px;letter-spacing:.05em;pointer-events:none}
 </style>
 </head>
 <body>
@@ -142,6 +148,12 @@ textarea{min-height:90px;resize:vertical}
     <p>You're offline. Reconnect to continue — your saved trades are safe on this device.</p>
     <button class="btn" id="offcontinue">Continue offline</button>
   </div>
+</div>
+
+<div class="imgview" id="imgview" role="dialog" aria-label="Image viewer">
+  <button class="ivclose" id="ivclose" aria-label="Close image">&times;</button>
+  <img id="ivimg" src="" alt="Trade screenshot enlarged">
+  <div class="ivhint">Pinch or double-tap to zoom &middot; drag to pan</div>
 </div>
 
 <script>
@@ -200,7 +212,9 @@ $("save").onclick=()=>{
 $("list").onclick=e=>{
   const b=e.target.closest(".trade");if(!b)return;
   const t=trades.find(x=>x.id==b.dataset.id);if(!t)return;
-  $("view").innerHTML=(t.img?`<img src="${t.img}" alt="Trade screenshot">`:"")+`<div class="big ${cls(t.r)}">${fmt(t.r)}</div><div style="color:var(--mute)">${dlabel(t.date)}</div><p>${esc(t.why||"No reason added")}</p><div class="btns"><button class="btn del" id="del">Delete</button><button class="btn pri" id="close">Close</button></div>`;
+  $("view").innerHTML=(t.img?`<img class="zoomable" src="${t.img}" alt="Trade screenshot">`:"")+`<div class="big ${cls(t.r)}">${fmt(t.r)}</div><div style="color:var(--mute)">${dlabel(t.date)}</div><p>${esc(t.why||"No reason added")}</p><div class="btns"><button class="btn del" id="del">Delete</button><button class="btn pri" id="close">Close</button></div>`;
+  const zi=$("view").querySelector(".zoomable");
+  if(zi) zi.onclick=e=>{e.stopPropagation();openImageViewer(t.img)};
   $("close").onclick=()=>$("viewS").classList.remove("on");
   $("del").onclick=()=>{if(confirm("Delete this trade?")){trades=trades.filter(x=>x.id!==t.id);persist();$("viewS").classList.remove("on");render()}};
   $("viewS").classList.add("on");
@@ -219,6 +233,56 @@ window.addEventListener("online", netState);
 window.addEventListener("offline", netState);
 $("offcontinue").onclick = () => { offDismissed = true; $("offline").classList.remove("on") };
 netState();
+
+/* Fullscreen image inspector: pinch, double-tap, drag-to-pan, wheel. */
+let ivScale=1,ivX=0,ivY=0,ivPinch=0,ivLastTap=0,ivMoved=false;
+const ivPointers=new Map(),iv=$("imgview"),ivimg=$("ivimg");
+function ivDraw(){
+  const mx=innerWidth*(ivScale-1)/2,my=innerHeight*(ivScale-1)/2;
+  ivX=Math.max(-mx,Math.min(mx,ivX));ivY=Math.max(-my,Math.min(my,ivY));
+  ivimg.style.transform="translate("+ivX+"px,"+ivY+"px) scale("+ivScale+")";
+}
+function ivReset(){ivScale=1;ivX=0;ivY=0;ivDraw()}
+function ivZoomAt(next,x,y){
+  next=Math.min(5,Math.max(1,next));
+  if(next===ivScale)return;
+  ivX=x-innerWidth/2-((x-innerWidth/2-ivX)/ivScale)*next;
+  ivY=y-innerHeight/2-((y-innerHeight/2-ivY)/ivScale)*next;
+  ivScale=next;ivDraw();
+}
+function openImageViewer(src){ivimg.src=src;ivReset();iv.classList.add("on");window.__viewerOpen=true}
+function closeImageViewer(){iv.classList.remove("on");ivimg.src="";ivReset();window.__viewerOpen=false}
+ivimg.addEventListener("pointerdown",e=>{
+  e.preventDefault();ivimg.setPointerCapture(e.pointerId);
+  ivPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});ivMoved=false;
+  if(ivPointers.size===2){const p=[...ivPointers.values()];ivPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+});
+ivimg.addEventListener("pointermove",e=>{
+  if(!ivPointers.has(e.pointerId))return;
+  const prev=ivPointers.get(e.pointerId);ivPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ivPointers.size===2){
+    const p=[...ivPointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    if(ivPinch>0)ivZoomAt(ivScale*d/ivPinch,(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2);
+    ivPinch=d;ivMoved=true;
+  }else if(ivScale>1){ivX+=e.clientX-prev.x;ivY+=e.clientY-prev.y;ivMoved=true;ivDraw()}
+});
+function ivUp(e){
+  if(!ivPointers.has(e.pointerId))return;
+  ivPointers.delete(e.pointerId);if(ivPointers.size<2)ivPinch=0;
+  if(!ivPointers.size){
+    if(ivScale<=1){ivX=0;ivY=0;ivDraw()}
+    if(e.pointerType==="touch"&&!ivMoved){
+      const now=Date.now();
+      if(now-ivLastTap<320){ivZoomAt(ivScale>1.05?1:2.5,e.clientX,e.clientY);ivLastTap=0}else ivLastTap=now;
+    }
+  }
+}
+ivimg.addEventListener("pointerup",ivUp);
+ivimg.addEventListener("pointercancel",ivUp);
+ivimg.addEventListener("dblclick",e=>ivZoomAt(ivScale>1.05?1:2.5,e.clientX,e.clientY));
+iv.addEventListener("wheel",e=>{e.preventDefault();ivZoomAt(ivScale*(e.deltaY>0?.88:1.12),e.clientX,e.clientY)},{passive:false});
+$("ivclose").onclick=closeImageViewer;
+iv.onclick=e=>{if(e.target===iv&&ivScale===1)closeImageViewer()};
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
