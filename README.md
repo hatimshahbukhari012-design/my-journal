@@ -39,7 +39,7 @@ After the first online visit, the app is cached and opens offline.
 
 - **From GitHub:** open `https://hatimshahbukhari012-design.github.io/my-journal/my-journal.apk` on your phone and install it.
 - **From a PC:** `adb install -r my-journal.apk`
-- Package: `com.fahad.myjournal` · version 1.0 · min Android 7.0 (API 24).
+- Package: `com.fahad.myjournal` · version 1.2 · min Android 7.0 (API 24).
 - It loads the live site; if there is no connection it falls back to a bundled copy of the HTML inside the APK.
 - The APK is signed with a self-signed key. To upgrade later with the same signature, rebuild using `my-journal.keystore` (kept locally, excluded from git via `.gitignore`); otherwise uninstall the old version first.
 
