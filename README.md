@@ -1,7 +1,9 @@
-# My Journal (PWA)
+# My Journal (PWA + Android launcher)
 
-A single-file trading journal, now installable as a Progressive Web App.
-All data stays in your browser's `localStorage` — nothing is uploaded.
+A single-file trading journal, installable as a Progressive Web App **and** as a small signed Android APK.
+All data stays on your device in `localStorage` — nothing is uploaded.
+
+**Live site:** https://hatimshahbukhari012-design.github.io/my-journal/
 
 ## Files
 
@@ -11,6 +13,7 @@ All data stays in your browser's `localStorage` — nothing is uploaded.
 | `manifest.webmanifest` | Install prompt, app name, icon, standalone display |
 | `sw.js` | Service worker: caches the app so it opens instantly and works offline |
 | `icon-192.png`, `icon-512.png` | App icons |
+| `my-journal.apk` | Signed Android launcher (~50 KB), package `com.fahad.myjournal` |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is (faster builds) |
 
 ## Publish to GitHub Pages
@@ -29,6 +32,16 @@ All data stays in your browser's `localStorage` — nothing is uploaded.
 - **Safari (iPhone/iPad):** open the site → **Share** → **Add to Home Screen**.
 
 After the first online visit, the app is cached and opens offline.
+
+## Android APK launcher
+
+`my-journal.apk` is a tiny WebView wrapper that opens the GitHub Pages app as a standalone app (its own icon, no browser tabs).
+
+- **From GitHub:** open `https://hatimshahbukhari012-design.github.io/my-journal/my-journal.apk` on your phone and install it.
+- **From a PC:** `adb install -r my-journal.apk`
+- Package: `com.fahad.myjournal` · version 1.0 · min Android 7.0 (API 24).
+- It loads the live site; if there is no connection it falls back to a bundled copy of the HTML inside the APK.
+- The APK is signed with a self-signed key. To upgrade later with the same signature, rebuild using `my-journal.keystore` (kept locally, excluded from git via `.gitignore`); otherwise uninstall the old version first.
 
 ## Editing / updating
 
