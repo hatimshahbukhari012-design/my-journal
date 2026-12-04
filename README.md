@@ -12,7 +12,7 @@ All data stays on your device in `localStorage` — nothing is uploaded.
 | `index.html` | The whole app (HTML + CSS + JS) |
 | `manifest.webmanifest` | Install prompt, app name, icon, standalone display |
 | `sw.js` | Service worker: caches the app so it opens instantly and works offline |
-| `icon-192.png`, `icon-512.png` | App icons |
+| `icon-192.png`, `icon-512.png` | App icons, generated from `Trading Journal Growth Icon.png` |
 | `my-journal.apk` | Signed Android launcher (~50 KB), package `com.fahad.myjournal` |
 | `.nojekyll` | Tells GitHub Pages to serve files as-is (faster builds) |
 

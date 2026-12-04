@@ -26,6 +26,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "DM Sans"
 .app{max-width:520px;margin:0 auto;padding:20px 16px 120px}
 header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
 h1{font:800 32px/1 "Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;flex:none;box-shadow:0 2px 8px rgba(20,33,61,.25)}
 .total{text-align:right;font-size:13px;color:var(--mute)}
 .total b{display:block;font:700 22px/1.1 "Bricolage Grotesque",system-ui,sans-serif}
 .pos{color:var(--win)}.neg{color:var(--loss)}.zero{color:var(--mute)}
@@ -82,7 +84,7 @@ textarea{min-height:90px;resize:vertical}
 <body>
 <div class="app">
   <header>
-    <h1>My Journal</h1>
+    <div class="brand"><img class="logo" src="icon-192.png" alt=""><h1>My Journal</h1></div>
     <div class="total">All-time R<b id="all">0R</b></div>
   </header>
   <main id="list"></main>
